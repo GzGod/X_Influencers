@@ -5,25 +5,41 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:server": "tsx --watch server/index.ts",
     "build": "vite build",
+    "build:app": "vite build",
     "preview": "vite preview",
-    "fetch-influencers": "node scripts/fetchInfluencers.js"
+    "start": "tsx server/index.ts",
+    "test": "vitest run",
+    "fetch-influencers": "node scripts/fetchInfluencers.js",
+    "export-bootstrap": "node scripts/exportConstantsToJson.mjs",
+    "seed-db": "node scripts/seedDatabase.mjs",
+    "sync:x": "tsx scripts/syncXProfiles.mjs"
   },
   "dependencies": {
     "@google/genai": "^1.38.0",
     "@vercel/analytics": "^1.6.1",
     "dotenv": "^17.2.4",
+    "express": "^4.21.2",
     "lucide-react": "0.263.1",
+    "pg": "^8.16.3",
     "react": "18.2.0",
     "react-dom": "18.2.0",
+    "react-force-graph-2d": "1.27.0",
     "react-force-graph-3d": "1.29.0",
+    "react-router-dom": "^6.30.1",
     "three": "0.160.0",
-    "three-spritetext": "^1.10.0"
+    "three-spritetext": "^1.10.0",
+    "xapi-to": "^0.1.11"
   },
   "devDependencies": {
+    "@types/express": "^5.0.3",
     "@types/node": "^22.14.0",
+    "@types/pg": "^8.15.5",
     "@vitejs/plugin-react": "^5.0.0",
+    "tsx": "^4.20.5",
     "typescript": "~5.8.2",
-    "vite": "^6.2.0"
+    "vite": "^6.2.0",
+    "vitest": "^3.2.4"
   }
 }

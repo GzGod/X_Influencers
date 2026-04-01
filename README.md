@@ -1,44 +1,165 @@
 # AI Influencers on X
 
-An interactive 3D map of the top AI influencers on X (Twitter) — explore who they are, what they do, and how they're connected.
+AI Influencers on X is a Railway-ready discovery app for exploring AI people, labs, companies, and media accounts on X through rankings, profile pages, methodology notes, and interactive relationship graphs.
 
-## 🌐 Live Site
+## What Changed
 
-**[x.mitbunny.ai](https://x.mitbunny.ai)**
+This repo now supports:
 
----
+1. Multi-page product structure:
+   1. Home
+   2. Rankings
+   3. Profile page
+   4. Methodology page
+2. API-backed frontend instead of directly reading `constants.ts`
+3. 2D and 3D graph views
+4. Relationship modes:
+   1. outgoing
+   2. incoming
+   3. mutual
+   4. theme
+5. xapi-based X/Twitter sync scripts
+6. Railway-friendly Node app + Postgres architecture
 
-## 💡 Why I Built This
-
-There are millions of pieces of AI news and information generated every second on X — and for new users, it can get really overwhelming. To figure out which accounts were actually worth following, and to visualize what the AI community on X actually looks like, I built this 3D interactive platform. It's a tool for anyone trying to navigate the AI space and find their footing in it.
-
----
-
-## 🛠 Tech Stack
+## Stack
 
 | Layer | Technology |
-|---|---|
-| Framework | React 18 + TypeScript |
-| Build tool | Vite |
-| 3D visualization | Three.js + react-force-graph-3d |
-| AI (network expansion) | Google Gemini API |
-| Styling | Tailwind CSS (CDN) |
-| Icons | Lucide React |
+| --- | --- |
+| Frontend | React 18 + TypeScript + Vite |
+| Routing | React Router |
+| Graph | react-force-graph-3d + react-force-graph-2d + Three.js |
+| API server | Express |
+| Data store | Postgres on Railway |
+| Sync pipeline | xapi CLI + Node scripts |
 | Analytics | Vercel Analytics |
-| Data pipeline | Node.js + RapidAPI (X/Twitter) |
+| Styling | Tailwind via CDN |
 
----
+## Local Development
 
-## 🎬 Demo Videos
+### Prerequisites
 
-- **English version** — [Watch on TikTok](https://www.tiktok.com/@mitbunny.ai/video/7606164884962807071)
-- **Chinese version** — [Watch on Xiaohongshu](https://www.xiaohongshu.com/discovery/item/698e9e0f000000001a02d1f9?source=webshare&xhsshare=pc_web&xsec_token=ABEMTSPrR3raZeWJ1ZpU8ZV9JgqDTymrLuKnon8v590rg=&xsec_source=pc_share)
+1. Node.js 20+
+2. Optional Postgres database
+3. `XAPI_API_KEY` if you want to run sync scripts
 
----
+### Install
 
-## 🚀 Run Locally
+```bash
+npm install
+```
 
-**Prerequisites:** Node.js
+### Frontend only
 
-1. Install dependencies: `npm install`
-2. Run the app: `npm run dev`
+```bash
+npm run dev
+```
+
+This runs Vite on port `3000` and proxies `/api/*` to `http://localhost:8787`.
+
+### API server
+
+```bash
+npm run start
+```
+
+If `DATABASE_URL` is missing, the API falls back to `data/bootstrap/current.json`.
+
+## Data Flow
+
+### Bootstrap export
+
+Generate JSON from the legacy `constants.ts` snapshot:
+
+```bash
+npm run export-bootstrap
+```
+
+### Seed Postgres
+
+```bash
+npm run seed-db
+```
+
+Required env:
+
+```bash
+DATABASE_URL=...
+PGSSL=disable   # optional for local environments
+```
+
+### xapi sync
+
+Dry run:
+
+```bash
+XAPI_API_KEY=... XAPI_DRY_RUN=true npm run sync:x
+```
+
+Useful env vars:
+
+```bash
+XAPI_API_KEY=...
+XAPI_SEEDS=sama,OpenAI,GoogleDeepMind
+XAPI_SYNC_LIMIT=30
+XAPI_EDGE_LIMIT=100
+XAPI_DRY_RUN=true
+```
+
+The sync script:
+
+1. fetches X profiles through xapi
+2. refreshes relationship edges
+3. computes additions and rank changes
+4. writes a new snapshot into `data/snapshots`
+5. updates `data/bootstrap/current.json`
+
+## Railway Deployment
+
+Recommended Railway setup:
+
+1. One `app` service
+   1. Build command: `npm run build`
+   2. Start command: `npm run start`
+2. One `Postgres` service
+3. One `sync` cron service
+   1. Command: `npm run sync:x && npm run seed-db`
+
+### Environment variables
+
+For the `app` service:
+
+```bash
+DATABASE_URL=...
+PORT=3000
+PGSSL=disable   # optional, depends on your environment
+```
+
+For the `sync` service:
+
+```bash
+DATABASE_URL=...
+XAPI_API_KEY=...
+PGSSL=disable   # optional
+```
+
+## API Routes
+
+1. `GET /api/health`
+2. `GET /api/home`
+3. `GET /api/rankings`
+4. `GET /api/profile/:handle?mode=outgoing`
+5. `GET /api/graph?mode=outgoing&focus=sama`
+6. `GET /api/themes`
+7. `GET /api/methodology`
+
+## Tests
+
+```bash
+npx vitest run
+```
+
+## Build
+
+```bash
+npm run build
+```
